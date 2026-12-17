@@ -5,6 +5,7 @@ import StrengthMeter from './StrengthMeter'
 import { generatePassword, MAX_LENGTH, MIN_LENGTH } from '../lib/generatePassword'
 import type { GeneratorOptions } from '../lib/generatePassword'
 import { analyzePassword } from '../lib/checkPassword'
+import { usePasswordDictionary } from '../lib/usePasswordDictionary'
 import './PasswordGenerator.css'
 
 type CharKey = 'uppercase' | 'lowercase' | 'numbers' | 'symbols'
@@ -87,7 +88,8 @@ function PasswordGenerator() {
     }
   }
 
-  const analysis = analyzePassword(result.password)
+  const dictionary = usePasswordDictionary()
+  const analysis = analyzePassword(result.password, dictionary ?? undefined)
   const usedKeywords = keywords.filter((k) => result.password.toLowerCase().includes(k.toLowerCase()))
   const skipped = keywords.filter((k) => !usedKeywords.includes(k))
 
