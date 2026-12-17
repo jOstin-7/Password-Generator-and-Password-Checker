@@ -1,32 +1,40 @@
-# React + TypeScript + Vite
+# PassForge – Password Generator & Checker
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+A password toolkit built with React, TypeScript and Vite.
 
-Currently, two official plugins are available:
+**Current status: design only.** The page layout and styling are complete, but the
+password generation and strength-checking logic has not been added yet. The only
+interactive piece is the Generator / Checker toggle.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+## Layout
 
-## React Compiler
+- **Header** – brand and GitHub link
+- **Generator** – length, character types (upper, lower, numbers, special), keywords
+- **Checker** – password input, strength meter, stats and requirement checklist
+- **Footer** – about, link columns, copyright
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+## Project structure
 
-## Expanding the Oxlint configuration
-
-If you are developing a production application, we recommend enabling type-aware lint rules by installing `tsrs` and editing `.oxlintrc.json`:
-
-```json
-{
-  "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["react", "typescript", "oxc"],
-  "options": {
-    "typeAware": true
-  },
-  "rules": {
-    "react/rules-of-hooks": "error",
-    "react/only-export-components": ["warn", { "allowConstantExport": true }]
-  }
-}
+```
+src/
+├── App.tsx / App.css            Page layout and generator/checker toggle
+├── index.css                    Design tokens (light + dark) and base styles
+└── components/
+    ├── Header, Footer
+    ├── PasswordGenerator
+    ├── PasswordChecker
+    ├── StrengthMeter
+    └── Icons                    Inline SVG icons
 ```
 
-See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rules) for the full list of rules and categories.
+Colors, radii and shadows are CSS variables in `src/index.css`. The site follows the
+visitor's light/dark preference automatically.
+
+## Getting started
+
+```bash
+npm install
+npm run dev
+```
+
+Other scripts: `npm run build`, `npm run lint`, `npm run preview`.

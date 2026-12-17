@@ -1,0 +1,47 @@
+.meter {
+  --meter-color: var(--border-strong);
+  display: grid;
+  gap: 8px;
+}
+
+.meter[data-level='1'] {
+  --meter-color: var(--bad);
+}
+.meter[data-level='2'] {
+  --meter-color: var(--warn);
+}
+.meter[data-level='3'],
+.meter[data-level='4'] {
+  --meter-color: var(--good);
+}
+
+.meter__bars {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+}
+
+.meter__bar {
+  height: 6px;
+  border-radius: 999px;
+  background: var(--border);
+  transition: background 0.25s;
+}
+
+.meter__bar.is-filled {
+  background: var(--meter-color);
+}
+
+.meter__label {
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+
+.meter__label strong {
+  color: var(--meter-color);
+  font-weight: 600;
+}
+
+.meter[data-level='0'] .meter__label strong {
+  color: var(--text);
+}
