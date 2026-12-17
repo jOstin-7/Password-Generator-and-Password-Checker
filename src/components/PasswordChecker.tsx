@@ -1,23 +1,23 @@
+import { useRef, useState } from 'react'
 import { EyeIcon, ShieldCheckIcon } from './Icons'
 import StrengthMeter from './StrengthMeter'
+import { analyzePassword } from '../lib/checkPassword'
 import './PasswordChecker.css'
 
-const stats = [
-  { label: 'Length', value: '—' },
-  { label: 'Entropy', value: '—' },
-  { label: 'Time to crack', value: '—' },
-]
-
-const requirements = [
-  'At least 12 characters long',
-  'Contains uppercase letters',
-  'Contains lowercase letters',
-  'Contains numbers',
-  'Contains special characters',
-  'Avoids common words and patterns',
-]
-
 function PasswordChecker() {
+  const [password, setPassword] = useState('')
+  const [visible, setVisible] = useState(false)
+  const inputRef = useRef<HTMLInputElement>(null)
+
+  const analysis = analyzePassword(password)
+  const hasInput = password.length > 0
+
+  const stats = [
+    { label: 'Length', value: hasInput ? String(analysis.length) : '—' },
+    { label: 'Entropy', value: hasInput ? `${analysis.entropyBits} bits` : '—' },
+    { label: 'Time to crack', value: hasInput ? analysis.crackTime : '—' },
+  ]
+
   return (
     <div className="checker">
       {/* Input */}
@@ -29,12 +29,17 @@ function PasswordChecker() {
           <input
             id="check-password"
             className="output__input checker__input"
-            type="password"
+            type={visible ? 'text' : 'password'}
+            ref={inputRef}
+            value={password}
+            onChange={(e) => {
+              setPassword(e.target.value)
+            }}
             placeholder="Type or paste a password"
             spellCheck={false}
             autoComplete="off"
           />
-          <button type="button" className="icon-btn" aria-label="Show or hide password">
+          <button type="button" className="icon-btn" aria-label="Show or hide password" aria-pressed={visible} onClick={() => setVisible((v) => !v)}>
             <EyeIcon />
           </button>
         </div>
@@ -45,7 +50,7 @@ function PasswordChecker() {
 
       {/* Result */}
       <div className="result">
-        <StrengthMeter level={0} label="Enter a password" />
+        <StrengthMeter level={analysis.level} label={analysis.label} />
 
         <dl className="stats">
           {stats.map((stat) => (
@@ -61,8 +66,12 @@ function PasswordChecker() {
       <div className="field">
         <h3 className="field__label">What makes a strong password</h3>
         <ul className="checklist">
-          {requirements.map((text) => (
-            <li className="checklist__item" data-state="pending" key={text}>
+          {analysis.requirements.map(({ text, met }) => (
+            <li
+              className="checklist__item"
+              data-state={!hasInput ? 'pending' : met ? 'met' : 'unmet'}
+              key={text}
+            >
               <span className="checklist__icon" aria-hidden="true" />
               {text}
             </li>
@@ -70,7 +79,7 @@ function PasswordChecker() {
         </ul>
       </div>
 
-      <button type="button" className="btn btn--primary btn--block">
+      <button type="button" className="btn btn--primary btn--block" onClick={() => inputRef.current?.focus()}>
         <ShieldCheckIcon width={18} height={18} />
         Check password
       </button>
