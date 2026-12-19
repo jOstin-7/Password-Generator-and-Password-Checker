@@ -2,11 +2,13 @@ import { useState } from 'react'
 import { GithubIcon } from './Icons'
 import { Brand, REPO_URL } from './Header'
 import LegalDialog from './LegalDialog'
+import ResourceDialog from './ResourceDialog'
 import type { LegalKey } from '../data/legal'
+import type { ResourceKey } from '../data/resources'
 
 const currentYear = new Date().getFullYear()
 
-type FooterLink = { label: string; href?: string; legal?: LegalKey }
+type FooterLink = { label: string; href?: string; legal?: LegalKey; resource?: ResourceKey }
 
 const columns: { title: string; links: FooterLink[] }[] = [
   {
@@ -19,8 +21,8 @@ const columns: { title: string; links: FooterLink[] }[] = [
   {
     title: 'Resources',
     links: [
-      { label: 'Password tips', href: '#' },
-      { label: 'FAQ', href: '#' },
+      { label: 'Password tips', resource: 'tips' },
+      { label: 'FAQ', resource: 'faq' },
       { label: 'Source code', href: REPO_URL },
     ],
   },
@@ -37,6 +39,7 @@ const linkClass = 'text-sm transition-colors hover:text-slate-100'
 
 function Footer() {
   const [legal, setLegal] = useState<LegalKey | null>(null)
+  const [resource, setResource] = useState<ResourceKey | null>(null)
 
   return (
     <footer className="mt-10 bg-slate-900 text-slate-400">
@@ -61,11 +64,13 @@ function Footer() {
                 <ul className="grid gap-2">
                   {column.links.map((link) => (
                     <li key={link.label}>
-                      {link.legal ? (
+                      {link.legal || link.resource ? (
                         <button
                           type="button"
                           className={`${linkClass} cursor-pointer text-left`}
-                          onClick={() => setLegal(link.legal ?? null)}
+                          onClick={() =>
+                            link.legal ? setLegal(link.legal) : setResource(link.resource ?? null)
+                          }
                         >
                           {link.label}
                         </button>
@@ -100,6 +105,7 @@ function Footer() {
       </div>
 
       <LegalDialog doc={legal} onClose={() => setLegal(null)} onSwitch={setLegal} />
+      <ResourceDialog doc={resource} onClose={() => setResource(null)} onSwitch={setResource} />
     </footer>
   )
 }

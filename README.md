@@ -70,3 +70,12 @@ The footer's **Privacy policy** and **Terms of use** links open a modal
 `src/data/legal.ts` as plain data, so it can be edited without touching any markup. Update
 `LEGAL_UPDATED` there whenever the text changes, and keep the privacy policy in step with
 what the app actually stores (currently only the `passforge-theme` setting).
+
+### Password tips and FAQ
+
+The footer's **Password tips** and **FAQ** links open a second modal
+(`ResourceDialog.tsx`), with a button to jump between the two. The FAQ is an accordion
+built on native `<details>` elements. The wording lives in `src/data/resources.ts`. The FAQ
+answers describe how the generator and checker really behave (length limits, keyword
+handling, scoring, the 10 billion guesses per second crack-time assumption), so update them
+when `generatePassword.ts` or `checkPassword.ts` change.
