@@ -55,3 +55,10 @@ device setting and updates live; Light and Dark override it and are remembered i
 `localStorage` (`passforge-theme`). Tailwind's `dark:` variant is class-based (see
 `@custom-variant` in `src/index.css`), and a small script in `index.html` applies the
 theme before first paint to avoid a flash.
+
+### Common passwords list
+
+The checker has a **View most common passwords** button that opens a modal
+(`CommonPasswordsDialog.tsx`) with the NCSC most-used-passwords list the checker
+compares against: searchable, 50 per page, most common first. It reuses the data in
+`src/data/commonPasswords.ts` (loaded lazily), so nothing is fetched from a server.
