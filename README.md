@@ -62,3 +62,11 @@ The checker has a **View most common passwords** button that opens a modal
 (`CommonPasswordsDialog.tsx`) with the NCSC most-used-passwords list the checker
 compares against: searchable, 50 per page, most common first. It reuses the data in
 `src/data/commonPasswords.ts` (loaded lazily), so nothing is fetched from a server.
+
+### Privacy policy and Terms of use
+
+The footer's **Privacy policy** and **Terms of use** links open a modal
+(`LegalDialog.tsx`) instead of navigating away. The wording lives in
+`src/data/legal.ts` as plain data, so it can be edited without touching any markup. Update
+`LEGAL_UPDATED` there whenever the text changes, and keep the privacy policy in step with
+what the app actually stores (currently only the `passforge-theme` setting).

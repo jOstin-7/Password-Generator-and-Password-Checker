@@ -1,0 +1,368 @@
+diff --git a/README.md b/README.md
+index 59a93d8..56407bb 100644
+--- a/README.md
++++ b/README.md
+@@ -62,3 +62,11 @@ The checker has a **View most common passwords** button that opens a modal
+ (`CommonPasswordsDialog.tsx`) with the NCSC most-used-passwords list the checker
+ compares against: searchable, 50 per page, most common first. It reuses the data in
+ `src/data/commonPasswords.ts` (loaded lazily), so nothing is fetched from a server.
++
++### Privacy policy and Terms of use
++
++The footer's **Privacy policy** and **Terms of use** links open a modal
++(`LegalDialog.tsx`) instead of navigating away. The wording lives in
++`src/data/legal.ts` as plain data, so it can be edited without touching any markup. Update
++`LEGAL_UPDATED` there whenever the text changes, and keep the privacy policy in step with
++what the app actually stores (currently only the `passforge-theme` setting).
+diff --git a/src/components/Footer.tsx b/src/components/Footer.tsx
+index 6bea2bb..0ed32c1 100644
+--- a/src/components/Footer.tsx
++++ b/src/components/Footer.tsx
+@@ -1,9 +1,14 @@
++import { useState } from 'react'
+ import { GithubIcon } from './Icons'
+ import { Brand, REPO_URL } from './Header'
++import LegalDialog from './LegalDialog'
++import type { LegalKey } from '../data/legal'
+ 
+ const currentYear = new Date().getFullYear()
+ 
+-const columns = [
++type FooterLink = { label: string; href?: string; legal?: LegalKey }
++
++const columns: { title: string; links: FooterLink[] }[] = [
+   {
+     title: 'Tools',
+     links: [
+@@ -22,13 +27,17 @@ const columns = [
+   {
+     title: 'Legal',
+     links: [
+-      { label: 'Privacy policy', href: '#' },
+-      { label: 'Terms of use', href: '#' },
++      { label: 'Privacy policy', legal: 'privacy' },
++      { label: 'Terms of use', legal: 'terms' },
+     ],
+   },
+ ]
+ 
++const linkClass = 'text-sm transition-colors hover:text-slate-100'
++
+ function Footer() {
++  const [legal, setLegal] = useState<LegalKey | null>(null)
++
+   return (
+     <footer className="mt-10 bg-slate-900 text-slate-400">
+       <div className="mx-auto max-w-5xl px-4 pt-8 pb-5 sm:px-6">
+@@ -52,12 +61,19 @@ function Footer() {
+                 <ul className="grid gap-2">
+                   {column.links.map((link) => (
+                     <li key={link.label}>
+-                      <a
+-                        className="text-sm transition-colors hover:text-slate-100"
+-                        href={link.href}
+-                      >
+-                        {link.label}
+-                      </a>
++                      {link.legal ? (
++                        <button
++                          type="button"
++                          className={`${linkClass} cursor-pointer text-left`}
++                          onClick={() => setLegal(link.legal ?? null)}
++                        >
++                          {link.label}
++                        </button>
++                      ) : (
++                        <a className={linkClass} href={link.href}>
++                          {link.label}
++                        </a>
++                      )}
+                     </li>
+                   ))}
+                 </ul>
+@@ -82,6 +98,8 @@ function Footer() {
+           </a>
+         </div>
+       </div>
++
++      <LegalDialog doc={legal} onClose={() => setLegal(null)} onSwitch={setLegal} />
+     </footer>
+   )
+ }
+diff --git a/src/components/LegalDialog.tsx b/src/components/LegalDialog.tsx
+new file mode 100644
+index 0000000..5adc283
+--- /dev/null
++++ b/src/components/LegalDialog.tsx
+@@ -0,0 +1,131 @@
++import { useEffect, useId, useRef } from 'react'
++import { CloseIcon } from './Icons'
++import { LEGAL, LEGAL_UPDATED } from '../data/legal'
++import type { LegalKey } from '../data/legal'
++import { btnSecondary, iconBtnDefault } from './ui'
++
++type Props = {
++  /** Which document to show, or null when the modal is closed. */
++  doc: LegalKey | null
++  onClose: () => void
++  /** Lets the reader jump between the two documents without closing the modal. */
++  onSwitch: (doc: LegalKey) => void
++}
++
++const OTHER: Record<LegalKey, LegalKey> = { privacy: 'terms', terms: 'privacy' }
++
++/**
++ * Modal for the Privacy policy and Terms of use. Built on the native <dialog>
++ * element, so focus is trapped, Escape closes it and the page behind is inert.
++ * The wording lives in src/data/legal.ts.
++ */
++function LegalDialog({ doc, onClose, onSwitch }: Props) {
++  const ref = useRef<HTMLDialogElement>(null)
++  const titleId = useId()
++  const open = doc !== null
++
++  useEffect(() => {
++    const dialog = ref.current
++    if (!dialog) return
++    if (open && !dialog.open) dialog.showModal()
++    if (!open && dialog.open) dialog.close()
++  }, [open])
++
++  // Keep the page behind the modal from scrolling.
++  useEffect(() => {
++    if (!open) return
++    const previous = document.body.style.overflow
++    document.body.style.overflow = 'hidden'
++    return () => {
++      document.body.style.overflow = previous
++    }
++  }, [open])
++
++  return (
++    <dialog
++      ref={ref}
++      aria-labelledby={titleId}
++      className="m-auto w-[calc(100%-2rem)] max-w-2xl overflow-hidden rounded-2xl border border-slate-200 bg-white p-0 text-slate-600 backdrop:bg-slate-950/60 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300"
++      onClose={onClose}
++      onClick={(e) => {
++        // A click on the backdrop lands on the <dialog> itself.
++        if (e.target === e.currentTarget) onClose()
++      }}
++    >
++      {doc && <DialogBody key={doc} doc={doc} titleId={titleId} onClose={onClose} onSwitch={onSwitch} />}
++    </dialog>
++  )
++}
++
++function DialogBody({
++  doc,
++  titleId,
++  onClose,
++  onSwitch,
++}: {
++  doc: LegalKey
++  titleId: string
++  onClose: () => void
++  onSwitch: (doc: LegalKey) => void
++}) {
++  const content = LEGAL[doc]
++  const other = OTHER[doc]
++
++  return (
++    <div className="flex h-[85vh] max-h-[40rem] flex-col">
++      <header className="flex items-start justify-between gap-4 border-b border-slate-200 p-4 sm:p-5 dark:border-slate-800">
++        <div>
++          <h2 id={titleId} className="text-xl">
++            {content.title}
++          </h2>
++          <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
++            Last updated {LEGAL_UPDATED}
++          </p>
++        </div>
++        <button
++          type="button"
++          className={iconBtnDefault}
++          aria-label="Close"
++          onClick={onClose}
++        >
++          <CloseIcon />
++        </button>
++      </header>
++
++      <div className="min-h-0 flex-1 overflow-y-auto px-4 py-4 sm:px-5" tabIndex={0}>
++        <p className="text-sm text-slate-900 dark:text-slate-100">{content.intro}</p>
++
++        {content.sections.map((section) => (
++          <section key={section.heading} className="mt-5">
++            <h3 className="text-base font-semibold text-slate-900 dark:text-slate-100">
++              {section.heading}
++            </h3>
++            {section.paragraphs?.map((text) => (
++              <p key={text} className="mt-1.5 text-sm leading-relaxed">
++                {text}
++              </p>
++            ))}
++            {section.bullets && (
++              <ul className="mt-1.5 list-disc space-y-1 pl-5 text-sm leading-relaxed">
++                {section.bullets.map((text) => (
++                  <li key={text}>{text}</li>
++                ))}
++              </ul>
++            )}
++          </section>
++        ))}
++      </div>
++
++      <footer className="flex items-center justify-between gap-3 border-t border-slate-200 p-4 sm:px-5 dark:border-slate-800">
++        <button type="button" className={btnSecondary} onClick={() => onSwitch(other)}>
++          {LEGAL[other].title}
++        </button>
++        <button type="button" className={btnSecondary} onClick={onClose}>
++          Close
++        </button>
++      </footer>
++    </div>
++  )
++}
++
++export default LegalDialog
+diff --git a/src/data/legal.ts b/src/data/legal.ts
+new file mode 100644
+index 0000000..f2cd715
+--- /dev/null
++++ b/src/data/legal.ts
+@@ -0,0 +1,134 @@
++// Text for the Privacy policy and Terms of use modals (see LegalDialog.tsx).
++// Plain data so the wording can be edited without touching any markup.
++
++export type LegalKey = 'privacy' | 'terms'
++
++export interface LegalSection {
++  heading: string
++  paragraphs?: string[]
++  bullets?: string[]
++}
++
++export interface LegalDocument {
++  title: string
++  intro: string
++  sections: LegalSection[]
++}
++
++export const LEGAL_UPDATED = 'December 19, 2026'
++
++export const LEGAL: Record<LegalKey, LegalDocument> = {
++  privacy: {
++    title: 'Privacy policy',
++    intro:
++      'PassForge is built to be private. Everything happens in your browser, and we have no server that receives your passwords.',
++    sections: [
++      {
++        heading: 'What stays on your device',
++        paragraphs: [
++          'Passwords you generate and passwords you type into the checker are processed entirely in your browser. They are not sent to us, to any server or to any third party, and they are not written to storage.',
++          'The list of common passwords the checker compares against is bundled with the site and is loaded from the same place as the page itself. Checking a password does not make a network request.',
++        ],
++      },
++      {
++        heading: 'What we store',
++        paragraphs: [
++          'The only thing PassForge saves is your light/dark/system theme choice, kept in your browser\u2019s local storage under the key passforge-theme. It stays on your device, contains nothing personal and you can remove it at any time by choosing System or clearing your site data.',
++        ],
++      },
++      {
++        heading: 'What we do not do',
++        bullets: [
++          'No accounts, sign-ups or logins.',
++          'No cookies set by PassForge.',
++          'No analytics, advertising or tracking scripts.',
++          'No collection, sale or sharing of personal information.',
++        ],
++      },
++      {
++        heading: 'Hosting and links',
++        paragraphs: [
++          'Like any website, the service that hosts PassForge may keep standard server logs (for example IP address, browser type and the time of a request) to deliver and secure the site. Those logs are handled under the host\u2019s own policy and never include the passwords you generate or check.',
++          'The footer and header link to our source code on GitHub. If you follow that link, GitHub\u2019s privacy policy applies to your visit.',
++        ],
++      },
++      {
++        heading: 'Keeping your passwords safe',
++        paragraphs: [
++          'Browser extensions, shared computers and screen sharing can see what you type or generate. Avoid entering a password you currently use into any online tool, including this one, on a device you do not trust. If you want to test a real password, test a similar one instead.',
++        ],
++      },
++      {
++        heading: 'Children',
++        paragraphs: [
++          'PassForge does not collect personal information from anyone, including children.',
++        ],
++      },
++      {
++        heading: 'Changes and questions',
++        paragraphs: [
++          'If this policy changes, the new version will appear here with an updated date. Because the project is open source, you can read exactly what the site does in the source code, and you can ask questions or report concerns by opening an issue on the GitHub repository.',
++        ],
++      },
++    ],
++  },
++
++  terms: {
++    title: 'Terms of use',
++    intro:
++      'By using PassForge you agree to these terms. If you do not agree, please do not use the site.',
++    sections: [
++      {
++        heading: 'What PassForge is',
++        paragraphs: [
++          'PassForge is a free tool that generates random passwords and estimates how strong a password is. It is provided for general information and convenience.',
++        ],
++      },
++      {
++        heading: 'Strength results are estimates',
++        paragraphs: [
++          'The checker\u2019s score, entropy figure and crack-time estimate are approximations based on common patterns and a list of widely used passwords. A high score does not guarantee that a password is safe, and a low score does not mean it has been breached. Real-world risk also depends on how a service stores passwords, whether you reuse them and whether they have been exposed elsewhere.',
++        ],
++      },
++      {
++        heading: 'Your responsibilities',
++        bullets: [
++          'Use a different password for every account and keep them in a password manager.',
++          'Turn on two-factor authentication wherever it is offered.',
++          'Store generated passwords securely. PassForge does not save them, so a password you do not copy or record is gone when you leave the page.',
++          'Do not enter a password you currently use into any online tool you do not fully trust.',
++        ],
++      },
++      {
++        heading: 'Acceptable use',
++        paragraphs: [
++          'You may use PassForge for lawful purposes only. Do not use the site, or its code, to attack or gain unauthorized access to any account or system, or to interfere with the site or the people hosting it.',
++        ],
++      },
++      {
++        heading: 'No warranty',
++        paragraphs: [
++          'PassForge is provided \u201Cas is\u201D and \u201Cas available\u201D, without warranties of any kind, express or implied, including fitness for a particular purpose, accuracy or uninterrupted availability. We do not promise that the site will be free of errors or that it will meet your security needs.',
++        ],
++      },
++      {
++        heading: 'Limitation of liability',
++        paragraphs: [
++          'To the fullest extent permitted by law, the creators and contributors of PassForge are not liable for any loss or damage, including lost data, unauthorized account access or any indirect or consequential loss, arising from your use of, or inability to use, the site or the passwords and ratings it provides. You use PassForge at your own risk.',
++        ],
++      },
++      {
++        heading: 'Open source and ownership',
++        paragraphs: [
++          'The PassForge source code is published on GitHub. The name and branding of the site are not a licence to present another service as PassForge. Use of the code itself is governed by the terms stated in the repository.',
++        ],
++      },
++      {
++        heading: 'Changes to these terms',
++        paragraphs: [
++          'We may update these terms from time to time. The version shown here, with its date, is the current one, and continuing to use the site after a change means you accept the updated terms.',
++        ],
++      },
++    ],
++  },
++}
