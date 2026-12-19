@@ -1,11 +1,13 @@
 import { useRef, useState } from 'react'
-import { EyeIcon, ShieldCheckIcon } from './Icons'
+import { EyeIcon, ListIcon, ShieldCheckIcon } from './Icons'
+import CommonPasswordsDialog from './CommonPasswordsDialog'
 import StrengthMeter from './StrengthMeter'
 import { analyzePassword } from '../lib/checkPassword'
 import { usePasswordDictionary } from '../lib/usePasswordDictionary'
 import {
   btnBlock,
   btnPrimary,
+  btnSecondary,
   hint,
   iconBtnDefault,
   label,
@@ -21,6 +23,7 @@ const checkDot =
 function PasswordChecker() {
   const [password, setPassword] = useState('')
   const [visible, setVisible] = useState(false)
+  const [showCommon, setShowCommon] = useState(false)
   const inputRef = useRef<HTMLInputElement>(null)
 
   const dictionary = usePasswordDictionary()
@@ -124,12 +127,23 @@ function PasswordChecker() {
 
       <button
         type="button"
+        className={`${btnSecondary} ${btnBlock}`}
+        onClick={() => setShowCommon(true)}
+      >
+        <ListIcon width={18} height={18} />
+        View most common passwords
+      </button>
+
+      <button
+        type="button"
         className={`${btnPrimary} ${btnBlock}`}
         onClick={() => inputRef.current?.focus()}
       >
         <ShieldCheckIcon width={18} height={18} />
         Check password
       </button>
+
+      <CommonPasswordsDialog open={showCommon} onClose={() => setShowCommon(false)} />
     </div>
   )
 }
