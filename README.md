@@ -24,6 +24,7 @@ src/
     ├── PasswordGenerator
     ├── PasswordChecker
     ├── StrengthMeter
+    ├── Background               Decorative pulsing circles and drifting waves
     ├── ui.ts                    Shared Tailwind class strings for the forms
     └── Icons                    Inline SVG icons
 ```
@@ -40,3 +41,9 @@ npm run dev
 ```
 
 Other scripts: `npm run build`, `npm run lint`, `npm run preview`.
+
+## Theme
+
+The page is white with a navy accent (`navy-50`…`navy-950`, defined in `src/index.css`).
+The background animations in `Background.tsx` use flat solid colors and switch off
+automatically for visitors who prefer reduced motion.

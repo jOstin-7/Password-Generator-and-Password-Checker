@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import Header from './components/Header'
 import Footer from './components/Footer'
+import Background from './components/Background'
 import PasswordGenerator from './components/PasswordGenerator'
 import PasswordChecker from './components/PasswordChecker'
 import { KeyIcon, LockIcon, ShieldCheckIcon } from './components/Icons'
@@ -26,11 +27,12 @@ function App() {
 
   return (
     <>
+      <Background />
       <Header />
 
       <main className="mx-auto w-full max-w-5xl flex-1 px-4 pt-8 sm:px-6 sm:pt-10">
         <section className="mx-auto mb-6 max-w-3xl text-center">
-          <p className="mb-3 inline-block rounded-full bg-indigo-50 px-3 py-1 text-xs font-semibold tracking-wider text-indigo-600 uppercase dark:bg-indigo-950 dark:text-indigo-400">
+          <p className="mb-3 inline-block rounded-full bg-navy-50 px-3 py-1 text-xs font-semibold tracking-wider text-navy-800 uppercase dark:bg-navy-900 dark:text-navy-300">
             Password toolkit
           </p>
           <h1 className="text-3xl leading-tight tracking-tight text-balance sm:text-4xl md:text-5xl">
@@ -64,7 +66,7 @@ function App() {
                 aria-controls={`panel-${id}`}
                 className={`inline-flex items-center justify-center gap-2 rounded-lg px-4 py-2.5 text-sm font-semibold transition-colors ${
                   view === id
-                    ? 'bg-indigo-600 text-white'
+                    ? 'bg-navy-800 text-white dark:bg-navy-600'
                     : 'text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:text-slate-100'
                 }`}
                 onClick={() => setView(id)}
@@ -111,7 +113,7 @@ function App() {
         <ul className="mx-auto mt-8 grid max-w-4xl gap-4 sm:grid-cols-3">
           {assurances.map(({ Icon, title, text }) => (
             <li className="flex items-start gap-3" key={title}>
-              <span className="grid size-10 flex-none place-items-center rounded-lg bg-indigo-100 text-indigo-600 dark:bg-indigo-950 dark:text-indigo-400">
+              <span className="grid size-10 flex-none place-items-center rounded-lg bg-navy-100 text-navy-800 dark:bg-navy-900 dark:text-navy-300">
                 <Icon width={20} height={20} />
               </span>
               <div>

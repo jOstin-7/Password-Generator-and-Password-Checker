@@ -154,7 +154,7 @@ function PasswordGenerator() {
             Password length
           </label>
           <output
-            className="min-w-10 rounded-md bg-indigo-50 px-2.5 py-0.5 text-center font-mono text-sm font-semibold text-indigo-600 dark:bg-indigo-950 dark:text-indigo-400"
+            className="min-w-10 rounded-md bg-navy-50 px-2.5 py-0.5 text-center font-mono text-sm font-semibold text-navy-800 dark:bg-navy-900 dark:text-navy-300"
             htmlFor="password-length"
           >
             {length}
@@ -162,7 +162,7 @@ function PasswordGenerator() {
         </div>
         <input
           id="password-length"
-          className="w-full cursor-pointer accent-indigo-600 dark:accent-indigo-400"
+          className="w-full cursor-pointer accent-navy-800 dark:accent-navy-300"
           type="range"
           min={MIN_LENGTH}
           max={MAX_LENGTH}
@@ -184,7 +184,7 @@ function PasswordGenerator() {
         <div className="grid gap-2.5 sm:grid-cols-2">
           {characterOptions.map((option) => (
             <label
-              className={`relative flex cursor-pointer items-center justify-between gap-3 rounded-lg border px-4 py-3 transition-colors ${inputSurface} hover:border-indigo-600 has-[input:checked]:border-indigo-600 has-[input:checked]:bg-indigo-50 has-[input:focus-visible]:outline-2 has-[input:focus-visible]:outline-offset-2 has-[input:focus-visible]:outline-indigo-600 dark:hover:border-indigo-400 dark:has-[input:checked]:border-indigo-400 dark:has-[input:checked]:bg-indigo-950 dark:has-[input:focus-visible]:outline-indigo-400`}
+              className={`relative flex cursor-pointer items-center justify-between gap-3 rounded-lg border px-4 py-3 transition-colors ${inputSurface} hover:border-navy-800 has-[input:checked]:border-navy-800 has-[input:checked]:bg-navy-50 has-[input:focus-visible]:outline-2 has-[input:focus-visible]:outline-offset-2 has-[input:focus-visible]:outline-navy-800 dark:hover:border-navy-300 dark:has-[input:checked]:border-navy-300 dark:has-[input:checked]:bg-navy-900 dark:has-[input:focus-visible]:outline-navy-300`}
               htmlFor={option.id}
               key={option.id}
             >
@@ -204,7 +204,7 @@ function PasswordGenerator() {
                 </span>
               </span>
               <span
-                className="relative h-6 w-10 flex-none rounded-full bg-slate-300 transition-colors after:absolute after:top-[3px] after:left-[3px] after:size-[18px] after:rounded-full after:bg-white after:transition-transform after:content-[''] peer-checked:bg-indigo-600 peer-checked:after:translate-x-4 dark:bg-slate-700 dark:peer-checked:bg-indigo-500"
+                className="relative h-6 w-10 flex-none rounded-full bg-slate-300 transition-colors after:absolute after:top-[3px] after:left-[3px] after:size-[18px] after:rounded-full after:bg-white after:transition-transform after:content-[''] peer-checked:bg-navy-800 peer-checked:after:translate-x-4 dark:bg-slate-700 dark:peer-checked:bg-navy-500"
                 aria-hidden="true"
               />
             </label>
@@ -236,13 +236,13 @@ function PasswordGenerator() {
         <ul className="flex flex-wrap gap-2 empty:hidden" aria-label="Added keywords">
           {keywords.map((word) => (
             <li
-              className="inline-flex items-center gap-1.5 rounded-full bg-indigo-50 py-1 pr-1.5 pl-3 text-sm font-medium text-indigo-600 dark:bg-indigo-950 dark:text-indigo-400"
+              className="inline-flex items-center gap-1.5 rounded-full bg-navy-50 py-1 pr-1.5 pl-3 text-sm font-medium text-navy-800 dark:bg-navy-900 dark:text-navy-300"
               key={word}
             >
               {word}
               <button
                 type="button"
-                className="grid size-5 place-items-center rounded-full p-0 text-inherit transition-colors hover:bg-indigo-100 dark:hover:bg-indigo-900"
+                className="grid size-5 place-items-center rounded-full p-0 text-inherit transition-colors hover:bg-navy-100 dark:hover:bg-navy-700"
                 aria-label={`Remove ${word}`}
                 onClick={() => removeKeyword(word)}
               >

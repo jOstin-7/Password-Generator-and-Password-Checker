@@ -10,7 +10,7 @@ export function Brand({ footer = false }: { footer?: boolean }) {
       href="/"
       aria-label="PassForge home"
     >
-      <span className="grid size-8 place-items-center rounded-lg bg-indigo-600 text-white">
+      <span className={`grid size-8 place-items-center rounded-lg text-white ${footer ? 'bg-navy-600' : 'bg-navy-800 dark:bg-navy-600'}`}>
         <LockIcon width={18} height={18} />
       </span>
       <span className="text-lg font-bold tracking-tight">PassForge</span>
@@ -30,7 +30,7 @@ function Header() {
             Free &amp; private
           </span>
           <a
-            className="inline-flex items-center gap-2 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm font-medium text-slate-900 transition-colors hover:border-indigo-600 hover:text-indigo-600 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:hover:border-indigo-400 dark:hover:text-indigo-400"
+            className="inline-flex items-center gap-2 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm font-medium text-slate-900 transition-colors hover:border-navy-800 hover:text-navy-800 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:hover:border-navy-300 dark:hover:text-navy-300"
             href={REPO_URL}
             target="_blank"
             rel="noreferrer"
