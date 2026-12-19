@@ -1,76 +1,132 @@
+import { useRef, useState } from 'react'
 import { EyeIcon, ShieldCheckIcon } from './Icons'
 import StrengthMeter from './StrengthMeter'
-import './PasswordChecker.css'
+import { analyzePassword } from '../lib/checkPassword'
+import { usePasswordDictionary } from '../lib/usePasswordDictionary'
+import {
+  btnBlock,
+  btnPrimary,
+  hint,
+  iconBtnDefault,
+  label,
+  outputBox,
+  outputInput,
+} from './ui'
 
-const stats = [
-  { label: 'Length', value: '—' },
-  { label: 'Entropy', value: '—' },
-  { label: 'Time to crack', value: '—' },
-]
-
-const requirements = [
-  'At least 12 characters long',
-  'Contains uppercase letters',
-  'Contains lowercase letters',
-  'Contains numbers',
-  'Contains special characters',
-  'Avoids common words and patterns',
-]
+// data-state drives the colors: pending | met | unmet
+const checkItem = 'group flex items-center gap-2.5 text-sm'
+const checkDot =
+  "relative size-5 flex-none rounded-full border-2 border-slate-300 transition-colors group-data-[state=met]:border-emerald-600 group-data-[state=met]:bg-emerald-600 group-data-[state=unmet]:border-red-600 group-data-[state=met]:after:absolute group-data-[state=met]:after:top-[3px] group-data-[state=met]:after:left-[6px] group-data-[state=met]:after:h-2 group-data-[state=met]:after:w-1 group-data-[state=met]:after:rotate-45 group-data-[state=met]:after:border-r-2 group-data-[state=met]:after:border-b-2 group-data-[state=met]:after:border-white group-data-[state=met]:after:content-[''] dark:border-slate-700 dark:group-data-[state=met]:border-emerald-500 dark:group-data-[state=met]:bg-emerald-500 dark:group-data-[state=unmet]:border-red-400"
 
 function PasswordChecker() {
+  const [password, setPassword] = useState('')
+  const [visible, setVisible] = useState(false)
+  const inputRef = useRef<HTMLInputElement>(null)
+
+  const dictionary = usePasswordDictionary()
+  const analysis = analyzePassword(password, dictionary ?? undefined)
+  const hasInput = password.length > 0
+
+  const stats = [
+    { label: 'Length', value: hasInput ? String(analysis.length) : '—' },
+    { label: 'Entropy', value: hasInput ? `${analysis.entropyBits} bits` : '—' },
+    { label: 'Time to crack', value: hasInput ? analysis.crackTime : '—' },
+  ]
+
   return (
-    <div className="checker">
+    <div className="grid grid-cols-1 gap-5">
       {/* Input */}
-      <div className="field">
-        <label className="field__label" htmlFor="check-password">
+      <div className="grid grid-cols-1 gap-2">
+        <label className={label} htmlFor="check-password">
           Enter a password to check
         </label>
-        <div className="output">
+        <div className={outputBox}>
           <input
             id="check-password"
-            className="output__input checker__input"
-            type="password"
+            className={outputInput}
+            type={visible ? 'text' : 'password'}
+            ref={inputRef}
+            value={password}
+            onChange={(e) => {
+              setPassword(e.target.value)
+            }}
             placeholder="Type or paste a password"
             spellCheck={false}
             autoComplete="off"
           />
-          <button type="button" className="icon-btn" aria-label="Show or hide password">
+          <button
+            type="button"
+            className={iconBtnDefault}
+            aria-label="Show or hide password"
+            aria-pressed={visible}
+            onClick={() => setVisible((v) => !v)}
+          >
             <EyeIcon />
           </button>
         </div>
-        <p className="field__hint">
+        <p className={hint}>
           Your password is analysed in your browser and is never sent anywhere.
+          {!dictionary && ' Loading the common-password list…'}
         </p>
       </div>
 
       {/* Result */}
-      <div className="result">
-        <StrengthMeter level={0} label="Enter a password" />
+      <div className="grid grid-cols-1 gap-4 rounded-xl border border-slate-200 bg-slate-50 p-4 dark:border-slate-800 dark:bg-slate-950">
+        <StrengthMeter level={analysis.level} label={analysis.label} />
 
-        <dl className="stats">
+        <dl className="m-0 grid grid-cols-1 gap-3 sm:grid-cols-3">
           {stats.map((stat) => (
-            <div className="stat" key={stat.label}>
-              <dt>{stat.label}</dt>
-              <dd>{stat.value}</dd>
+            <div
+              className="rounded-lg border border-slate-200 bg-white px-4 py-3 dark:border-slate-800 dark:bg-slate-900"
+              key={stat.label}
+            >
+              <dt className="text-xs font-medium tracking-wide text-slate-500 uppercase dark:text-slate-400">
+                {stat.label}
+              </dt>
+              <dd className="mt-1 font-mono text-lg font-semibold text-slate-900 dark:text-slate-100">
+                {stat.value}
+              </dd>
             </div>
           ))}
         </dl>
       </div>
 
       {/* Requirements */}
-      <div className="field">
-        <h3 className="field__label">What makes a strong password</h3>
-        <ul className="checklist">
-          {requirements.map((text) => (
-            <li className="checklist__item" data-state="pending" key={text}>
-              <span className="checklist__icon" aria-hidden="true" />
+      <div className="grid grid-cols-1 gap-2.5">
+        <h3 className={label}>What makes a strong password</h3>
+        <ul className="grid grid-cols-1 gap-x-5 gap-y-2.5 sm:grid-cols-2">
+          {analysis.requirements.map(({ text, met }) => (
+            <li
+              className={checkItem}
+              data-state={!hasInput ? 'pending' : met ? 'met' : 'unmet'}
+              key={text}
+            >
+              <span className={checkDot} aria-hidden="true" />
               {text}
             </li>
           ))}
         </ul>
       </div>
 
-      <button type="button" className="btn btn--primary btn--block">
+      {hasInput && analysis.findings.length > 0 && (
+        <div className="grid grid-cols-1 gap-2.5">
+          <h3 className={label}>Warnings</h3>
+          <ul className="grid grid-cols-1 gap-x-5 gap-y-2.5 sm:grid-cols-2">
+            {analysis.findings.map((text) => (
+              <li className={checkItem} data-state="unmet" key={text}>
+                <span className={checkDot} aria-hidden="true" />
+                {text}
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+
+      <button
+        type="button"
+        className={`${btnPrimary} ${btnBlock}`}
+        onClick={() => inputRef.current?.focus()}
+      >
         <ShieldCheckIcon width={18} height={18} />
         Check password
       </button>

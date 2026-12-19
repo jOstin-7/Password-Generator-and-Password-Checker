@@ -1,6 +1,7 @@
-import { GithubIcon, LockIcon } from './Icons'
-import { REPO_URL } from './Header'
-import './Footer.css'
+import { GithubIcon } from './Icons'
+import { Brand, REPO_URL } from './Header'
+
+const currentYear = new Date().getFullYear()
 
 const columns = [
   {
@@ -29,30 +30,34 @@ const columns = [
 
 function Footer() {
   return (
-    <footer className="site-footer">
-      <div className="site-footer__inner">
-        <div className="site-footer__top">
-          <div className="site-footer__about">
-            <a className="brand brand--footer" href="/" aria-label="PassForge home">
-              <span className="brand__mark">
-                <LockIcon width={18} height={18} />
-              </span>
-              <span className="brand__name">PassForge</span>
-            </a>
-            <p>
+    <footer className="mt-10 bg-slate-900 text-slate-400">
+      <div className="mx-auto max-w-5xl px-4 pt-8 pb-5 sm:px-6">
+        <div className="grid gap-8 border-b border-slate-800 pb-6 md:grid-cols-[1.4fr_2fr] md:gap-12">
+          <div className="max-w-sm">
+            <div className="mb-3">
+              <Brand footer />
+            </div>
+            <p className="text-sm">
               Create strong, customizable passwords and see how well your
               existing ones hold up. Built to be simple, fast and private.
             </p>
           </div>
 
-          <nav className="site-footer__nav" aria-label="Footer">
+          <nav className="grid grid-cols-2 gap-6 sm:grid-cols-3" aria-label="Footer">
             {columns.map((column) => (
-              <div className="footer-col" key={column.title}>
-                <h2 className="footer-col__title">{column.title}</h2>
-                <ul>
+              <div key={column.title}>
+                <h2 className="mb-2.5 text-xs font-semibold tracking-wider text-slate-100 uppercase">
+                  {column.title}
+                </h2>
+                <ul className="grid gap-2">
                   {column.links.map((link) => (
                     <li key={link.label}>
-                      <a href={link.href}>{link.label}</a>
+                      <a
+                        className="text-sm transition-colors hover:text-slate-100"
+                        href={link.href}
+                      >
+                        {link.label}
+                      </a>
                     </li>
                   ))}
                 </ul>
@@ -61,13 +66,13 @@ function Footer() {
           </nav>
         </div>
 
-        <div className="site-footer__bottom">
-          <p>&copy; {new Date().getFullYear()} PassForge. All rights reserved.</p>
-          <p className="site-footer__note">
+        <div className="flex flex-col items-start gap-3 pt-4 text-sm sm:flex-row sm:items-center sm:justify-between sm:gap-6">
+          <p>&copy; {currentYear} PassForge. All rights reserved.</p>
+          <p className="sm:flex-1 sm:text-center">
             Never reuse a password across sites &mdash; use a password manager.
           </p>
           <a
-            className="site-footer__social"
+            className="grid size-9 place-items-center rounded-lg border border-slate-800 transition-colors hover:border-slate-400 hover:text-slate-100"
             href={REPO_URL}
             target="_blank"
             rel="noreferrer"
