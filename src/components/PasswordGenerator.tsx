@@ -106,9 +106,9 @@ function PasswordGenerator() {
   const skipped = keywords.filter((k) => !usedKeywords.includes(k))
 
   return (
-    <div className="grid gap-5">
+    <div className="grid grid-cols-1 gap-5">
       {/* Output */}
-      <div className="grid gap-2">
+      <div className="grid grid-cols-1 gap-2">
         <label className={label} htmlFor="generated-password">
           Your new password
         </label>
@@ -148,7 +148,7 @@ function PasswordGenerator() {
       </div>
 
       {/* Length */}
-      <div className="grid gap-1.5">
+      <div className="grid grid-cols-1 gap-1.5">
         <div className="flex items-center justify-between">
           <label className={label} htmlFor="password-length">
             Password length
@@ -179,9 +179,9 @@ function PasswordGenerator() {
       </div>
 
       {/* Character types */}
-      <fieldset className="grid gap-2.5">
+      <fieldset className="grid grid-cols-1 gap-2.5">
         <legend className={`${label} mb-2.5`}>Include characters</legend>
-        <div className="grid gap-2.5 sm:grid-cols-2">
+        <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
           {characterOptions.map((option) => (
             <label
               className={`relative flex cursor-pointer items-center justify-between gap-3 rounded-lg border px-4 py-3 transition-colors ${inputSurface} hover:border-navy-800 has-[input:checked]:border-navy-800 has-[input:checked]:bg-navy-50 has-[input:focus-visible]:outline-2 has-[input:focus-visible]:outline-offset-2 has-[input:focus-visible]:outline-navy-800 dark:hover:border-navy-300 dark:has-[input:checked]:border-navy-300 dark:has-[input:checked]:bg-navy-900 dark:has-[input:focus-visible]:outline-navy-300`}
@@ -195,7 +195,7 @@ function PasswordGenerator() {
                 checked={types[option.key]}
                 onChange={() => onToggle(option.key)}
               />
-              <span className="grid min-w-0 gap-0.5">
+              <span className="grid grid-cols-1 min-w-0 gap-0.5">
                 <span className="text-sm font-semibold text-slate-900 dark:text-slate-100">
                   {option.label}
                 </span>
@@ -213,7 +213,7 @@ function PasswordGenerator() {
       </fieldset>
 
       {/* Keywords */}
-      <div className="grid gap-2">
+      <div className="grid grid-cols-1 gap-2">
         <label className={label} htmlFor="keyword-input">
           Keywords{' '}
           <span className="font-normal text-slate-500 dark:text-slate-400">(optional)</span>
@@ -242,7 +242,7 @@ function PasswordGenerator() {
               {word}
               <button
                 type="button"
-                className="grid size-5 place-items-center rounded-full p-0 text-inherit transition-colors hover:bg-navy-100 dark:hover:bg-navy-700"
+                className="grid grid-cols-1 size-5 place-items-center rounded-full p-0 text-inherit transition-colors hover:bg-navy-100 dark:hover:bg-navy-700"
                 aria-label={`Remove ${word}`}
                 onClick={() => removeKeyword(word)}
               >

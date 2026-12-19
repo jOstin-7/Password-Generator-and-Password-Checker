@@ -9,6 +9,17 @@
       content="Generate strong, customizable passwords and check the strength of the ones you already use."
     />
     <meta name="theme-color" content="#182c5c" />
+    <script>
+      (function () {
+        var dark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+        try {
+          var saved = localStorage.getItem('passforge-theme');
+          if (saved === 'dark') dark = true;
+          else if (saved === 'light') dark = false;
+        } catch (e) {}
+        document.documentElement.classList.toggle('dark', dark);
+      })();
+    </script>
     <title>PassForge – Password Generator &amp; Strength Checker</title>
   </head>
   <body>

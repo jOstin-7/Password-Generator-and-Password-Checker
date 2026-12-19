@@ -47,3 +47,11 @@ Other scripts: `npm run build`, `npm run lint`, `npm run preview`.
 The page is white with a navy accent (`navy-50`…`navy-950`, defined in `src/index.css`).
 The background animations in `Background.tsx` use flat solid colors and switch off
 automatically for visitors who prefer reduced motion.
+
+### Light / dark mode
+
+The header has a System / Light / Dark switch. **System** (the default) follows the
+device setting and updates live; Light and Dark override it and are remembered in
+`localStorage` (`passforge-theme`). Tailwind's `dark:` variant is class-based (see
+`@custom-variant` in `src/index.css`), and a small script in `index.html` applies the
+theme before first paint to avoid a flash.

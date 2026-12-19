@@ -34,9 +34,9 @@ function PasswordChecker() {
   ]
 
   return (
-    <div className="grid gap-5">
+    <div className="grid grid-cols-1 gap-5">
       {/* Input */}
-      <div className="grid gap-2">
+      <div className="grid grid-cols-1 gap-2">
         <label className={label} htmlFor="check-password">
           Enter a password to check
         </label>
@@ -71,10 +71,10 @@ function PasswordChecker() {
       </div>
 
       {/* Result */}
-      <div className="grid gap-4 rounded-xl border border-slate-200 bg-slate-50 p-4 dark:border-slate-800 dark:bg-slate-950">
+      <div className="grid grid-cols-1 gap-4 rounded-xl border border-slate-200 bg-slate-50 p-4 dark:border-slate-800 dark:bg-slate-950">
         <StrengthMeter level={analysis.level} label={analysis.label} />
 
-        <dl className="m-0 grid gap-3 sm:grid-cols-3">
+        <dl className="m-0 grid grid-cols-1 gap-3 sm:grid-cols-3">
           {stats.map((stat) => (
             <div
               className="rounded-lg border border-slate-200 bg-white px-4 py-3 dark:border-slate-800 dark:bg-slate-900"
@@ -92,9 +92,9 @@ function PasswordChecker() {
       </div>
 
       {/* Requirements */}
-      <div className="grid gap-2.5">
+      <div className="grid grid-cols-1 gap-2.5">
         <h3 className={label}>What makes a strong password</h3>
-        <ul className="grid gap-x-5 gap-y-2.5 sm:grid-cols-2">
+        <ul className="grid grid-cols-1 gap-x-5 gap-y-2.5 sm:grid-cols-2">
           {analysis.requirements.map(({ text, met }) => (
             <li
               className={checkItem}
@@ -109,9 +109,9 @@ function PasswordChecker() {
       </div>
 
       {hasInput && analysis.findings.length > 0 && (
-        <div className="grid gap-2.5">
+        <div className="grid grid-cols-1 gap-2.5">
           <h3 className={label}>Warnings</h3>
-          <ul className="grid gap-x-5 gap-y-2.5 sm:grid-cols-2">
+          <ul className="grid grid-cols-1 gap-x-5 gap-y-2.5 sm:grid-cols-2">
             {analysis.findings.map((text) => (
               <li className={checkItem} data-state="unmet" key={text}>
                 <span className={checkDot} aria-hidden="true" />

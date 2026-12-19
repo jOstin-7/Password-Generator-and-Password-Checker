@@ -110,10 +110,10 @@ function App() {
           </div>
         </section>
 
-        <ul className="mx-auto mt-8 grid max-w-4xl gap-4 sm:grid-cols-3">
+        <ul className="mx-auto mt-8 grid grid-cols-1 max-w-4xl gap-4 sm:grid-cols-3">
           {assurances.map(({ Icon, title, text }) => (
             <li className="flex items-start gap-3" key={title}>
-              <span className="grid size-10 flex-none place-items-center rounded-lg bg-navy-100 text-navy-800 dark:bg-navy-900 dark:text-navy-300">
+              <span className="grid grid-cols-1 size-10 flex-none place-items-center rounded-lg bg-navy-100 text-navy-800 dark:bg-navy-900 dark:text-navy-300">
                 <Icon width={20} height={20} />
               </span>
               <div>
